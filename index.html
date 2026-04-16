@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ElectroStore</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        outfit: ['Outfit', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace']
+      }
+    }
+  }
+}
+</script>
+  <style>
+html, body { height: 100%; margin: 0; }
+* { box-sizing: border-box; }
+
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(0, 170, 255, 0.15); }
+  50% { box-shadow: 0 0 35px rgba(0, 170, 255, 0.3); }
+}
+
+@keyframes float-in {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes hero-glow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.7; }
+}
+
+.anim-in { animation: float-in 0.5s ease-out both; }
+.anim-d1 { animation-delay: 0.1s; }
+.anim-d2 { animation-delay: 0.2s; }
+.anim-d3 { animation-delay: 0.3s; }
+.anim-d4 { animation-delay: 0.4s; }
+
+.card-glow:hover { animation: glow-pulse 2s ease-in-out infinite; }
+
+.neon-border {
+  border: 1px solid rgba(0, 170, 255, 0.2);
+  transition: border-color 0.3s, transform 0.3s;
+}
+.neon-border:hover {
+  border-color: rgba(0, 170, 255, 0.6);
+  transform: translateY(-4px);
+}
+
+.hero-gradient {
+  background: radial-gradient(ellipse at 30% 20%, rgba(0, 100, 255, 0.15) 0%, transparent 60%),
+              radial-gradient(ellipse at 70% 80%, rgba(0, 200, 255, 0.08) 0%, transparent 50%);
+}
+
+.nav-link { position: relative; }
+.nav-link::after {
+  content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px;
+  background: #00aaff; transition: width 0.3s;
+}
+.nav-link:hover::after, .nav-link.active::after { width: 100%; }
+
+.cat-btn { transition: all 0.25s; }
+.cat-btn.active-cat {
+  background: linear-gradient(135deg, #0066ff, #00aaff);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(0, 120, 255, 0.3);
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #0a0e1a; }
+::-webkit-scrollbar-thumb { background: #1a2540; border-radius: 3px; }
+
+.chip-svg { width: 48px; height: 48px; }
+</style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-[#0a0e1a] text-gray-100 font-outfit overflow-auto">
+  <div id="app" class="w-full min-h-full flex flex-col"><!-- Nav -->
+   <nav id="navbar" class="sticky top-0 z-50 bg-[#0a0e1a]/90 backdrop-blur-xl border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+     <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center"><i data-lucide="cpu" class="w-4 h-4 text-white"></i>
+      </div><span id="nav-title" class="text-lg font-bold tracking-tight">ElectroStore</span>
+     </div>
+     <div class="hidden md:flex items-center gap-6 text-sm font-medium text-gray-400"><button onclick="navigate('home')" class="nav-link active text-white" data-nav="home">Home</button> <button onclick="navigate('products')" class="nav-link" data-nav="products">Products</button> <button onclick="navigate('cart')" class="nav-link flex items-center gap-1" data-nav="cart"> Cart <span id="cart-badge" class="hidden bg-blue-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-mono">0</span> </button> <button class="nav-link opacity-50 cursor-default">Login</button>
+     </div><button id="mobile-menu-btn" class="md:hidden text-gray-400" onclick="toggleMobileMenu()"> <i data-lucide="menu" class="w-5 h-5"></i> </button>
+    </div><!-- Mobile menu -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-white/5 px-4 pb-4 space-y-2"><button onclick="navigate('home');toggleMobileMenu()" class="block w-full text-left py-2 text-sm text-gray-300">Home</button> <button onclick="navigate('products');toggleMobileMenu()" class="block w-full text-left py-2 text-sm text-gray-300">Products</button> <button onclick="navigate('cart');toggleMobileMenu()" class="block w-full text-left py-2 text-sm text-gray-300">Cart</button>
+    </div>
+   </nav><!-- HOME PAGE -->
+   <section id="page-home" class="flex-1"><!-- Hero -->
+    <div class="hero-gradient py-16 sm:py-24 px-4">
+     <div class="max-w-4xl mx-auto text-center">
+      <div class="anim-in"><span class="inline-block px-3 py-1 rounded-full text-xs font-mono bg-blue-500/10 text-blue-400 border border-blue-500/20 mb-6">⚡ Premium Components</span>
+      </div>
+      <h1 id="hero-title" class="anim-in anim-d1 text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-white to-cyan-300">ElectroStore</h1>
+      <p id="hero-sub" class="anim-in anim-d2 mt-4 text-lg sm:text-xl text-gray-400 max-w-xl mx-auto">Buy Electronics Components Easily</p>
+      <div class="anim-in anim-d3 mt-8 flex flex-col sm:flex-row gap-3 justify-center"><button onclick="navigate('products')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-semibold text-sm hover:shadow-lg hover:shadow-blue-500/20 transition-all"> Browse Products </button> <button onclick="navigate('products')" class="px-6 py-3 rounded-xl border border-white/10 text-gray-300 font-medium text-sm hover:bg-white/5 transition-all"> View Categories </button>
+      </div>
+     </div>
+    </div><!-- Stats -->
+    <div class="max-w-5xl mx-auto px-4 -mt-4 mb-12">
+     <div class="grid grid-cols-3 gap-3 sm:gap-6">
+      <div class="anim-in anim-d1 bg-[#111827] rounded-2xl p-4 sm:p-6 text-center neon-border">
+       <div class="text-2xl sm:text-3xl font-bold text-cyan-400 font-mono">
+        500+
+       </div>
+       <div class="text-xs sm:text-sm text-gray-500 mt-1">
+        Components
+       </div>
+      </div>
+      <div class="anim-in anim-d2 bg-[#111827] rounded-2xl p-4 sm:p-6 text-center neon-border">
+       <div class="text-2xl sm:text-3xl font-bold text-blue-400 font-mono">
+        24h
+       </div>
+       <div class="text-xs sm:text-sm text-gray-500 mt-1">
+        Delivery
+       </div>
+      </div>
+      <div class="anim-in anim-d3 bg-[#111827] rounded-2xl p-4 sm:p-6 text-center neon-border">
+       <div class="text-2xl sm:text-3xl font-bold text-purple-400 font-mono">
+        4.9★
+       </div>
+       <div class="text-xs sm:text-sm text-gray-500 mt-1">
+        Rating
+       </div>
+      </div>
+     </div>
+    </div><!-- Featured Products -->
+    <div class="max-w-7xl mx-auto px-4 pb-16">
+     <h2 class="text-2xl font-bold mb-6 flex items-center gap-2"><i data-lucide="zap" class="w-5 h-5 text-cyan-400"></i> Featured Products</h2>
+     <div id="featured-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+    </div>
+   </section><!-- PRODUCTS PAGE -->
+   <section id="page-products" class="flex-1 hidden">
+    <div class="max-w-7xl mx-auto px-4 py-8"><!-- Search & filters -->
+     <div class="flex flex-col sm:flex-row gap-4 mb-8">
+      <div class="relative flex-1"><i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500"></i> <input id="search-input" type="text" placeholder="Search components..." oninput="filterProducts()" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#111827] border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/50">
+      </div>
+      <div class="flex gap-2 flex-wrap" id="category-filters"><button class="cat-btn active-cat px-4 py-2 rounded-lg text-sm font-medium bg-white/5" onclick="setCategory('All')">All</button> <button class="cat-btn px-4 py-2 rounded-lg text-sm font-medium bg-white/5 text-gray-400" onclick="setCategory('Sensors')">Sensors</button> <button class="cat-btn px-4 py-2 rounded-lg text-sm font-medium bg-white/5 text-gray-400" onclick="setCategory('Modules')">Modules</button> <button class="cat-btn px-4 py-2 rounded-lg text-sm font-medium bg-white/5 text-gray-400" onclick="setCategory('Components')">Components</button>
+      </div>
+     </div>
+     <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+     <p id="no-results" class="hidden text-center text-gray-500 py-12">No products found.</p>
+    </div>
+   </section><!-- CART PAGE -->
+   <section id="page-cart" class="flex-1 hidden">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+     <h2 class="text-2xl font-bold mb-6 flex items-center gap-2"><i data-lucide="shopping-cart" class="w-5 h-5 text-cyan-400"></i> Your Cart</h2>
+     <div id="cart-empty" class="text-center py-16">
+      <div class="w-20 h-20 mx-auto rounded-full bg-[#111827] flex items-center justify-center mb-4"><i data-lucide="shopping-bag" class="w-8 h-8 text-gray-600"></i>
+      </div>
+      <p class="text-gray-500">Your cart is empty</p><button onclick="navigate('products')" class="mt-4 px-5 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-500 transition">Browse Products</button>
+     </div>
+     <div id="cart-items" class="hidden space-y-3"></div>
+     <div id="cart-summary" class="hidden mt-6 bg-[#111827] rounded-2xl p-6 neon-border">
+      <div class="flex justify-between text-sm text-gray-400 mb-2"><span>Subtotal</span><span id="cart-subtotal" class="font-mono">$0.00</span>
+      </div>
+      <div class="flex justify-between text-sm text-gray-400 mb-3"><span>Shipping</span><span class="text-green-400 font-mono">Free</span>
+      </div>
+      <div class="border-t border-white/10 pt-3 flex justify-between"><span class="font-semibold">Total</span> <span id="cart-total" class="text-xl font-bold text-cyan-400 font-mono">$0.00</span>
+      </div><button id="checkout-btn" onclick="checkout()" class="w-full mt-4 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-semibold text-sm hover:shadow-lg hover:shadow-blue-500/20 transition-all"> Checkout </button>
+      <div id="checkout-msg" class="hidden mt-3 text-center text-sm text-green-400 font-medium">
+       ✓ Demo order placed successfully!
+      </div>
+     </div>
+    </div>
+   </section><!-- Footer -->
+   <footer class="border-t border-white/5 bg-[#070b14] mt-auto">
+    <div class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm text-gray-500">
+     <div>
+      <div class="flex items-center gap-2 mb-2">
+       <div class="w-6 h-6 rounded bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center">
+        <i data-lucide="cpu" class="w-3 h-3 text-white"></i>
+       </div><span id="footer-title" class="text-white font-semibold">ElectroStore</span>
+      </div>
+      <p class="text-xs text-gray-600">Your one-stop shop for electronics components.</p>
+     </div>
+     <div>
+      <h4 class="text-gray-300 font-medium mb-2">Quick Links</h4>
+      <div class="space-y-1 text-xs"><button onclick="navigate('home')" class="block hover:text-cyan-400 transition">Home</button> <button onclick="navigate('products')" class="block hover:text-cyan-400 transition">Products</button> <button onclick="navigate('cart')" class="block hover:text-cyan-400 transition">Cart</button>
+      </div>
+     </div>
+     <div>
+      <h4 class="text-gray-300 font-medium mb-2">Contact</h4>
+      <div class="space-y-1 text-xs">
+       <p id="footer-email" class="flex items-center gap-1"><i data-lucide="mail" class="w-3 h-3"></i> info@electrostore.com</p>
+       <p class="flex items-center gap-1"><i data-lucide="phone" class="w-3 h-3"></i> +1 (555) 123-4567</p>
+       <p class="flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i> Electronics Hub, Tech City</p>
+      </div>
+     </div>
+    </div>
+    <div class="text-center text-xs text-gray-700 pb-4">
+     © 2025 ElectroStore. All rights reserved.
+    </div>
+   </footer>
+  </div>
+  <script>
+// Product data
+const products = [
+  { id:1, name:"ESP8266 WiFi Module", price:4.99, cat:"Modules", icon:"wifi", color:"#00aaff" },
+  { id:2, name:"Arduino Uno R3", price:12.99, cat:"Modules", icon:"cpu", color:"#22c55e" },
+  { id:3, name:"DHT11 Temp Sensor", price:2.49, cat:"Sensors", icon:"thermometer", color:"#f59e0b" },
+  { id:4, name:"Ultrasonic Sensor", price:3.29, cat:"Sensors", icon:"radio", color:"#a855f7" },
+  { id:5, name:"Resistor Pack 600pcs", price:5.99, cat:"Components", icon:"zap", color:"#ef4444" },
+  { id:6, name:"LED Assortment Kit", price:3.99, cat:"Components", icon:"lightbulb", color:"#06b6d4" },
+  { id:7, name:"ESP32 Dev Board", price:8.49, cat:"Modules", icon:"cpu", color:"#3b82f6" },
+  { id:8, name:"PIR Motion Sensor", price:1.99, cat:"Sensors", icon:"eye", color:"#ec4899" },
+  { id:9, name:"Breadboard 830pts", price:2.99, cat:"Components", icon:"layout-grid", color:"#84cc16" },
+  { id:10, name:"Servo Motor SG90", price:3.49, cat:"Modules", icon:"settings", color:"#f97316" },
+  { id:11, name:"Capacitor Kit 300pcs", price:4.49, cat:"Components", icon:"battery", color:"#14b8a6" },
+  { id:12, name:"IR Receiver Module", price:1.79, cat:"Sensors", icon:"radio", color:"#e11d48" },
+];
+
+let cart = [];
+let currentPage = 'home';
+let currentCategory = 'All';
+
+function createProductCard(p, featured) {
+  const inCart = cart.find(c => c.id === p.id);
+  const qty = inCart ? inCart.qty : 0;
+  return `
+    <div class="bg-[#111827] rounded-2xl p-4 neon-border card-glow flex flex-col">
+      <div class="w-full aspect-square rounded-xl bg-[#0a0e1a] flex items-center justify-center mb-3 relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10" style="background:radial-gradient(circle at 50% 50%, ${p.color}, transparent 70%)"></div>
+        <i data-lucide="${p.icon}" class="w-10 h-10 sm:w-12 sm:h-12" style="color:${p.color}"></i>
+      </div>
+      <div class="flex-1">
+        <p class="text-xs text-gray-500 font-mono uppercase tracking-wider">${p.cat}</p>
+        <h3 class="text-sm font-semibold mt-0.5 leading-tight">${p.name}</h3>
+        <p class="text-lg font-bold text-cyan-400 font-mono mt-1">$${p.price.toFixed(2)}</p>
+      </div>
+      ${qty > 0 ? `
+        <div class="mt-3 flex items-center gap-2">
+          <button onclick="updateCart(${p.id},-1)" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center transition text-sm font-bold">−</button>
+          <span class="flex-1 text-center font-mono text-sm">${qty}</span>
+          <button onclick="updateCart(${p.id},1)" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center transition text-sm font-bold">+</button>
+        </div>
+      ` : `
+        <button onclick="addToCart(${p.id})" class="mt-3 w-full py-2 rounded-xl bg-blue-600/20 text-blue-400 text-sm font-medium hover:bg-blue-600/30 transition border border-blue-500/20">
+          Add to Cart
+        </button>
+      `}
+    </div>`;
+}
+
+function renderFeatured() {
+  const featured = [1,2,3,7];
+  document.getElementById('featured-grid').innerHTML = products.filter(p => featured.includes(p.id)).map((p,i) => `<div class="anim-in" style="animation-delay:${i*0.1}s">${createProductCard(p,true)}</div>`).join('');
+  lucide.createIcons();
+}
+
+function renderProducts() {
+  const search = (document.getElementById('search-input')?.value || '').toLowerCase();
+  let filtered = products.filter(p => {
+    const matchCat = currentCategory === 'All' || p.cat === currentCategory;
+    const matchSearch = p.name.toLowerCase().includes(search);
+    return matchCat && matchSearch;
+  });
+  const grid = document.getElementById('products-grid');
+  const noRes = document.getElementById('no-results');
+  if (filtered.length === 0) {
+    grid.innerHTML = '';
+    noRes.classList.remove('hidden');
+  } else {
+    noRes.classList.add('hidden');
+    grid.innerHTML = filtered.map((p,i) => `<div class="anim-in" style="animation-delay:${i*0.05}s">${createProductCard(p)}</div>`).join('');
+  }
+  lucide.createIcons();
+}
+
+function renderCart() {
+  const empty = document.getElementById('cart-empty');
+  const items = document.getElementById('cart-items');
+  const summary = document.getElementById('cart-summary');
+  document.getElementById('checkout-msg').classList.add('hidden');
+  if (cart.length === 0) {
+    empty.classList.remove('hidden'); items.classList.add('hidden'); summary.classList.add('hidden');
+    return;
+  }
+  empty.classList.add('hidden'); items.classList.remove('hidden'); summary.classList.remove('hidden');
+  let total = 0;
+  items.innerHTML = cart.map(c => {
+    const p = products.find(x => x.id === c.id);
+    const sub = p.price * c.qty;
+    total += sub;
+    return `<div class="flex items-center gap-4 bg-[#111827] rounded-xl p-4 neon-border">
+      <div class="w-12 h-12 rounded-lg bg-[#0a0e1a] flex items-center justify-center flex-shrink-0">
+        <i data-lucide="${p.icon}" class="w-5 h-5" style="color:${p.color}"></i>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-semibold truncate">${p.name}</p>
+        <p class="text-xs text-gray-500 font-mono">$${p.price.toFixed(2)} × ${c.qty}</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="updateCart(${p.id},-1)" class="w-7 h-7 rounded bg-white/5 hover:bg-white/10 flex items-center justify-center text-xs font-bold transition">−</button>
+        <span class="font-mono text-sm w-5 text-center">${c.qty}</span>
+        <button onclick="updateCart(${p.id},1)" class="w-7 h-7 rounded bg-white/5 hover:bg-white/10 flex items-center justify-center text-xs font-bold transition">+</button>
+      </div>
+      <p class="font-mono text-cyan-400 font-semibold text-sm w-16 text-right">$${sub.toFixed(2)}</p>
+      <button onclick="removeFromCart(${p.id})" class="text-gray-600 hover:text-red-400 transition"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>`;
+  }).join('');
+  document.getElementById('cart-subtotal').textContent = `$${total.toFixed(2)}`;
+  document.getElementById('cart-total').textContent = `$${total.toFixed(2)}`;
+  lucide.createIcons();
+}
+
+function addToCart(id) { cart.push({id, qty:1}); updateBadge(); renderAll(); }
+function updateCart(id, delta) {
+  const item = cart.find(c => c.id === id);
+  if (item) { item.qty += delta; if (item.qty <= 0) cart = cart.filter(c => c.id !== id); }
+  updateBadge(); renderAll();
+}
+function removeFromCart(id) { cart = cart.filter(c => c.id !== id); updateBadge(); renderAll(); }
+function updateBadge() {
+  const badge = document.getElementById('cart-badge');
+  const count = cart.reduce((s,c) => s + c.qty, 0);
+  if (count > 0) { badge.textContent = count; badge.classList.remove('hidden'); badge.classList.add('flex'); }
+  else { badge.classList.add('hidden'); badge.classList.remove('flex'); }
+}
+
+function checkout() {
+  document.getElementById('checkout-msg').classList.remove('hidden');
+  setTimeout(() => { cart = []; updateBadge(); renderCart(); }, 2000);
+}
+
+function setCategory(cat) {
+  currentCategory = cat;
+  document.querySelectorAll('.cat-btn').forEach(b => {
+    b.classList.toggle('active-cat', b.textContent.trim() === cat);
+    b.classList.toggle('text-gray-400', b.textContent.trim() !== cat);
+  });
+  renderProducts();
+}
+function filterProducts() { renderProducts(); }
+
+function navigate(page) {
+  currentPage = page;
+  ['home','products','cart'].forEach(p => {
+    document.getElementById('page-'+p).classList.toggle('hidden', p !== page);
+  });
+  document.querySelectorAll('.nav-link').forEach(l => {
+    l.classList.toggle('active', l.dataset.nav === page);
+    l.classList.toggle('text-white', l.dataset.nav === page);
+  });
+  renderAll();
+  window.scrollTo(0,0);
+}
+
+function renderAll() {
+  if (currentPage === 'home') renderFeatured();
+  if (currentPage === 'products') renderProducts();
+  if (currentPage === 'cart') renderCart();
+}
+
+function toggleMobileMenu() {
+  document.getElementById('mobile-menu').classList.toggle('hidden');
+}
+
+// Config
+const defaultConfig = {
+  store_name: "ElectroStore",
+  hero_subtitle: "Buy Electronics Components Easily",
+  footer_email: "info@electrostore.com",
+  background_color: "#0a0e1a",
+  surface_color: "#111827",
+  text_color: "#f3f4f6",
+  primary_action_color: "#2563eb",
+  secondary_action_color: "#00aaff"
+};
+
+function applyConfig(config) {
+  const c = {...defaultConfig, ...config};
+  document.getElementById('nav-title').textContent = c.store_name;
+  document.getElementById('hero-title').textContent = c.store_name;
+  document.getElementById('hero-sub').textContent = c.hero_subtitle;
+  document.getElementById('footer-title').textContent = c.store_name;
+  document.getElementById('footer-email').innerHTML = `<i data-lucide="mail" class="w-3 h-3"></i> ${c.footer_email}`;
+
+  const root = document.documentElement;
+  document.body.style.backgroundColor = c.background_color;
+  document.body.style.color = c.text_color;
+
+  document.querySelectorAll('.neon-border').forEach(el => {
+    el.style.borderColor = c.secondary_action_color + '33';
+  });
+
+  lucide.createIcons();
+}
+
+window.elementSdk.init({
+  defaultConfig,
+  onConfigChange: async (config) => { applyConfig(config); },
+  mapToCapabilities: (config) => ({
+    recolorables: [
+      { get: () => config.background_color || defaultConfig.background_color, set: v => { config.background_color = v; window.elementSdk.setConfig({background_color:v}); }},
+      { get: () => config.surface_color || defaultConfig.surface_color, set: v => { config.surface_color = v; window.elementSdk.setConfig({surface_color:v}); }},
+      { get: () => config.text_color || defaultConfig.text_color, set: v => { config.text_color = v; window.elementSdk.setConfig({text_color:v}); }},
+      { get: () => config.primary_action_color || defaultConfig.primary_action_color, set: v => { config.primary_action_color = v; window.elementSdk.setConfig({primary_action_color:v}); }},
+      { get: () => config.secondary_action_color || defaultConfig.secondary_action_color, set: v => { config.secondary_action_color = v; window.elementSdk.setConfig({secondary_action_color:v}); }},
+    ],
+    borderables: [],
+    fontEditable: {
+      get: () => config.font_family || defaultConfig.font_family || 'Outfit',
+      set: v => { config.font_family = v; window.elementSdk.setConfig({font_family:v}); }
+    },
+    fontSizeable: {
+      get: () => config.font_size || defaultConfig.font_size || 16,
+      set: v => { config.font_size = v; window.elementSdk.setConfig({font_size:v}); }
+    }
+  }),
+  mapToEditPanelValues: (config) => new Map([
+    ["store_name", config.store_name || defaultConfig.store_name],
+    ["hero_subtitle", config.hero_subtitle || defaultConfig.hero_subtitle],
+    ["footer_email", config.footer_email || defaultConfig.footer_email]
+  ])
+});
+
+renderAll();
+lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ed5b50601417f43',t:'MTc3NjM2ODkwMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
